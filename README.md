@@ -41,15 +41,19 @@ You need JDK 21 and the Android SDK.
 
 ## Signing key
 
-Android only accepts an update if it is signed with the same key as the installed app. The key is **not** in this repo and must never be. It is two files, kept together in one folder:
+Android only accepts an update if it is signed with the same key as the installed app. Caffeine uses the **Crate key**, which is shared by several apps. The key is **not** in this repo and must never be. It is two files, kept together in one folder:
 
-- `caffeine-release.p12`: the key
-- `keystore.properties`: its file name, password and alias
+- `crate.jks`: the key
+- `crate-signing.properties`: its file name, alias and passwords
 
-To build a signed APK, point to that folder:
+To build a signed APK, point to the second file:
 
 ```
-CAFFEINE_KEYSTORE_PROPERTIES=/path/to/keystore.properties ./gradlew assembleRelease
+CAFFEINE_KEYSTORE_PROPERTIES=/path/to/crate-signing.properties ./gradlew assembleRelease
 ```
 
-The APK lands in `app/build/outputs/apk/release/`.
+The APK lands in `app/build/outputs/apk/release/`. To check which key signed it, run `apksigner verify --print-certs` on it. The SHA-256 certificate fingerprint must be:
+
+```
+534a22cd725eebbf5c39114c05c22e80784db5b87ba830eaa29cc5707ab5fd11
+```

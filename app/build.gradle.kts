@@ -4,8 +4,8 @@ plugins {
     id("com.android.application")
 }
 
-// The signing key lives outside the repo. Point CAFFEINE_KEYSTORE_PROPERTIES at
-// its keystore.properties file to build a signed release. See README.md.
+// Releases are signed with the Crate key, which lives outside the repo. Point
+// CAFFEINE_KEYSTORE_PROPERTIES at crate-signing.properties to use it. See README.md.
 val signing = providers.environmentVariable("CAFFEINE_KEYSTORE_PROPERTIES").orNull?.let { path ->
     file(path).parentFile to Properties().apply { file(path).inputStream().use(::load) }
 }
@@ -28,7 +28,7 @@ android {
                 storeFile = folder.resolve(props.getProperty("storeFile"))
                 storePassword = props.getProperty("storePassword")
                 keyAlias = props.getProperty("keyAlias")
-                keyPassword = props.getProperty("storePassword")
+                keyPassword = props.getProperty("keyPassword")
             }
         }
     }

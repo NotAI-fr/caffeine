@@ -10,7 +10,7 @@ import android.widget.NumberPicker
 /** The time buttons, plus wheels for a custom time that open below them. */
 class TimeChooser(context: Context, attrs: AttributeSet?) : LinearLayout(context, attrs) {
 
-    /** A time button was tapped, or the custom wheels were moved. */
+    /** A time button was tapped, or the custom wheels were opened or moved. */
     var onChosen: (minutes: Int) -> Unit = {}
 
     /** Called just before the custom wheels open or close, to animate the change. */
@@ -52,7 +52,10 @@ class TimeChooser(context: Context, attrs: AttributeSet?) : LinearLayout(context
                 onChosen(value)
             }
         }
-        custom.setOnClickListener { select(customMinutes, asCustom = true) }
+        custom.setOnClickListener {
+            select(customMinutes, asCustom = true)
+            onChosen(customMinutes)
+        }
 
         hours.maxValue = 23
         minutes.maxValue = 59

@@ -103,6 +103,7 @@ class ScreensTest {
         val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
         val main = controller.get()
         main.findViewById<View>(R.id.custom).performClick()
+        assertEquals("saved without leaving the app", 45, settings.tapMinutes)
         main.findViewById<NumberPicker>(R.id.hours).value = 1
         main.findViewById<NumberPicker>(R.id.minutes).value = 20
         controller.pause()

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Caffeine</string>
+
+    <string name="intro">Tap the tile to keep your screen on.\nHold it to pick a time.</string>
+    <string name="add_tile">Add tile</string>
+    <string name="tile_added">Tile added</string>
+    <string name="tile_already_added">The tile is already in your quick settings</string>
+    <string name="add_tile_by_hand">No pop-up? Swipe down to open quick settings, tap the edit button, then add Caffeine.</string>
+    <string name="default_title">Normal tap</string>
+    <string name="default_text">How long one tap keeps the screen on.</string>
+
+    <string name="popup_title">Keep screen on</string>
+    <string name="popup_choose">Choose for how long</string>
+    <string name="popup_on_no_limit">On, no limit</string>
+    <string name="start">Start</string>
+    <string name="one_hour">1 hour</string>
+    <string name="no_limit">No limit</string>
+    <string name="custom">Custom</string>
+    <string name="hours">Hours</string>
+    <string name="minutes">Minutes</string>
+    <string name="hours_unit">h</string>
+    <string name="minutes_unit">min</string>
+    <string name="toast_on">Screen stays on until you turn it off</string>
+    <string name="toast_on_for">Screen stays on for %1$s</string>
+
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="time_left">%1$s left</string>
+
+    <string name="tile_off">Off</string>
+    <string name="tile_on">Caffeine on</string>
+
+    <string name="notification_channel">Screen kept on</string>
+    <string name="notification_title">Keeping the screen on</string>
+</resources>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The six time buttons plus the hidden custom-time wheels. Used by the popup and the app screen. -->
+<merge xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false">
+
+        <Button
+            android:id="@+id/minutes_5"
+            style="@style/Choice" />
+        <Button
+            android:id="@+id/minutes_15"
+            style="@style/Choice" />
+        <Button
+            android:id="@+id/minutes_30"
+            style="@style/Choice" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false">
+
+        <Button
+            android:id="@+id/minutes_60"
+            style="@style/Choice"
+            android:text="@string/one_hour" />
+        <Button
+            android:id="@+id/no_limit"
+            style="@style/Choice"
+            android:text="@string/no_limit" />
+        <Button
+            android:id="@+id/custom"
+            style="@style/Choice"
+            android:text="@string/custom" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/custom_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:paddingTop="8dp"
+        android:visibility="gone">
+
+        <NumberPicker
+            android:id="@+id/hours"
+            android:layout_width="64dp"
+            android:layout_height="144dp"
+            android:contentDescription="@string/hours" />
+
+        <TextView
+            style="@style/Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="24dp"
+            android:text="@string/hours_unit" />
+
+        <NumberPicker
+            android:id="@+id/minutes"
+            android:layout_width="64dp"
+            android:layout_height="144dp"
+            android:contentDescription="@string/minutes" />
+
+        <TextView
+            style="@style/Body"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="@string/minutes_unit" />
+    </LinearLayout>
+</merge>

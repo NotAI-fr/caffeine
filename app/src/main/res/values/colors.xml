@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="surface">@android:color/system_surface_light</color>
+    <color name="card">@android:color/system_surface_container_light</color>
+    <color name="choice">@android:color/system_surface_container_highest_light</color>
+    <color name="primary">@android:color/system_primary_light</color>
+    <color name="on_primary">@android:color/system_on_primary_light</color>
+    <color name="text">@android:color/system_on_surface_light</color>
+    <color name="text_secondary">@android:color/system_on_surface_variant_light</color>
+</resources>

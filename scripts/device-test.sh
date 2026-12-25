@@ -53,7 +53,18 @@ find_text() {
 see() { wait_for 20 find_text "$1" || fail "'$1' is not on the screen"; }
 tap() { see "$1"; adb shell input tap $x $y; }
 hold() { see "$1"; adb shell input swipe $x $y $x $y 1500; }
-open_panel() { adb shell cmd statusbar expand-settings; sleep 2; }
+# Opens quick settings on the page that has the tile. New tiles land on the last page.
+open_panel() {
+    adb shell cmd statusbar expand-settings
+    sleep 2
+    local page
+    for page in 1 2 3; do
+        find_text "Caffeine.*|.*min left.*" && return
+        adb shell input swipe 650 700 70 700 250
+        sleep 2
+    done
+    fail "the tile is not in quick settings"
+}
 close_panel() { adb shell cmd statusbar collapse; sleep 1; }
 wake() { adb shell input keyevent WAKEUP; adb shell wm dismiss-keyguard; sleep 2; }
 screen_timeout() { adb shell settings put system screen_off_timeout "$1"; }
@@ -76,9 +87,6 @@ added() { [[ $(adb shell settings get secure sysui_qs_tiles) == *"$tile"* ]]; }
 wait_for 20 added || fail "the tile was not added"
 see "Tile added"
 adb shell input keyevent HOME
-# Put it on the first page of the panel, so it is visible.
-adb shell "settings put secure sysui_qs_tiles 'internet,$tile,flashlight,dnd'"
-sleep 3
 
 step "With Caffeine off, the screen turns off by itself"
 is_off || fail "something runs while it is off"

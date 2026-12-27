@@ -16,7 +16,7 @@ It needs Android 14 or newer. It has no accounts, internet access, ads or widget
 
 ## Install
 
-1. Copy the APK file to the phone and tap it.
+1. On the phone, download the APK file from the [latest release](https://github.com/NotAI-fr/caffeine/releases/latest) and tap it.
 2. If Android asks, allow installs from the app you opened it with.
 3. Open Caffeine and tap **Add tile**.
 4. Open quick settings and tap the Caffeine tile.

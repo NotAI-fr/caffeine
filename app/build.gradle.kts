@@ -4,8 +4,8 @@ plugins {
     id("com.android.application")
 }
 
-// Releases are signed with the Crate key, which lives outside the repo. Point
-// CAFFEINE_KEYSTORE_PROPERTIES at crate-signing.properties to use it. See README.md.
+// Releases are signed with the shared Android apps key, which lives outside the repo. Point
+// CAFFEINE_KEYSTORE_PROPERTIES at android-apps-signing.properties to use it. See README.md.
 val signing = providers.environmentVariable("CAFFEINE_KEYSTORE_PROPERTIES").orNull?.let { path ->
     file(path).parentFile to Properties().apply { file(path).inputStream().use(::load) }
 }

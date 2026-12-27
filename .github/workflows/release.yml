@@ -69,21 +69,23 @@ jobs:
           name: unsigned
       - name: Sign
         env:
-          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          PROPERTIES: ${{ secrets.ANDROID_SIGNING_PROPERTIES }}
+          # Base64 of a .tar.gz with the key and its properties file.
+          SIGNING_KEY: ${{ secrets.ANDROID_SIGNING_KEY }}
         run: |
-          property() { printf '%s\n' "$PROPERTIES" | tr -d '\r' | sed -n "s/^$1=//p"; }
+          umask 077
+          folder=$RUNNER_TEMP/key
+          trap 'rm -rf "$folder"' EXIT
+          mkdir "$folder"
+          printf '%s' "$SIGNING_KEY" | base64 -di | tar -xz -C "$folder"
+          property() { tr -d '\r' < "$folder"/*.properties | sed -n "s/^$1=//p"; }
           STORE_PASSWORD=$(property storePassword)
           KEY_PASSWORD=$(property keyPassword)
           # Hides them in the log, should a tool ever print one.
           echo "::add-mask::$STORE_PASSWORD"
           echo "::add-mask::$KEY_PASSWORD"
           export STORE_PASSWORD KEY_PASSWORD
-          umask 077
-          trap 'rm -f "$RUNNER_TEMP/key"' EXIT
-          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/key"
           apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$apksigner" sign --ks "$RUNNER_TEMP/key" --ks-key-alias "$(property keyAlias)" \
+          "$apksigner" sign --ks "$folder/$(property storeFile)" --ks-key-alias "$(property keyAlias)" \
             --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out "$APK" unsigned.apk
       - name: Check who signed it
         run: |

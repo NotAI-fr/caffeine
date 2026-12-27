@@ -1,0 +1,106 @@
+# Builds and signs the app. Run by hand from the Actions tab, on main.
+# Leave "publish" unticked for a test: the signed app is then only attached to the run.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish it as a GitHub release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  # Never sees the key, so no build tool or library can touch it.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read the version and its release notes
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          version=$(sed -n 's/^ *versionName = "\([0-9.]*\)"$/\1/p' app/build.gradle.kts)
+          test -n "$version"
+          mkdir out
+          awk -v v="$version" '/^## /{on = ($2 == v); next} on' CHANGELOG.md > out/notes.md
+          grep -q . out/notes.md || { echo "::error::CHANGELOG.md has nothing for $version"; exit 1; }
+          if [ "$PUBLISH" = true ] && gh release view "v$version" > /dev/null 2>&1; then
+            echo "::error::$version is already released. Raise versionName and versionCode first."
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: ./gradlew testDebugUnitTest lintRelease assembleRelease
+      - run: cp app/build/outputs/apk/release/app-release-unsigned.apk out/unsigned.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned
+          path: out
+          retention-days: 1
+
+  # The key is stored in the "release" environment, which only main can use.
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: release
+    permissions:
+      contents: write
+    env:
+      APK: caffeine-${{ needs.build.outputs.version }}.apk
+      # The certificate of the key shared by all the apps. Anything else could not update them.
+      CERTIFICATE: 534a22cd725eebbf5c39114c05c22e80784db5b87ba830eaa29cc5707ab5fd11
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned
+      - name: Sign
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          PROPERTIES: ${{ secrets.ANDROID_SIGNING_PROPERTIES }}
+        run: |
+          property() { printf '%s\n' "$PROPERTIES" | tr -d '\r' | sed -n "s/^$1=//p"; }
+          STORE_PASSWORD=$(property storePassword)
+          KEY_PASSWORD=$(property keyPassword)
+          # Hides them in the log, should a tool ever print one.
+          echo "::add-mask::$STORE_PASSWORD"
+          echo "::add-mask::$KEY_PASSWORD"
+          export STORE_PASSWORD KEY_PASSWORD
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/key"' EXIT
+          printf '%s' "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/key"
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" sign --ks "$RUNNER_TEMP/key" --ks-key-alias "$(property keyAlias)" \
+            --ks-pass env:STORE_PASSWORD --key-pass env:KEY_PASSWORD --out "$APK" unsigned.apk
+      - name: Check who signed it
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs "$APK" | tee signed
+          test "$(grep -c 'certificate SHA-256 digest' signed)" = 1
+          grep -q "certificate SHA-256 digest: $CERTIFICATE" signed
+          sha256sum "$APK"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-app
+          path: ${{ env.APK }}
+      - name: Publish
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          gh release create "v$VERSION" "$APK" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Caffeine $VERSION" --notes-file notes.md

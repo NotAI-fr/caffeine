@@ -57,3 +57,10 @@ The APK lands in `app/build/outputs/apk/release/`. To check which key signed it,
 ```
 534a22cd725eebbf5c39114c05c22e80784db5b87ba830eaa29cc5707ab5fd11
 ```
+
+## Release a new version
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`, and describe the version in `CHANGELOG.md`.
+2. On GitHub, open **Actions > Release > Run workflow**. Tick **publish** to release it, or leave it unticked to only test.
+
+GitHub then builds the app, signs it, checks the fingerprint above and publishes it. The key is stored as two encrypted secrets, `ANDROID_KEYSTORE_BASE64` and `ANDROID_SIGNING_PROPERTIES`, in the `release` environment. Only the `main` branch can use them.
